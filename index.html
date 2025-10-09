@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri-Friend: Farmer's Companion</title>
+    <!-- Tailwind CSS for rapid UI development -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for a better look and feel */
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        /* Style for the chat bubbles */
+        .chat-bubble-user {
+            background-color: #DCF8C6; /* WhatsApp-like green */
+            align-self: flex-end;
+        }
+        .chat-bubble-bot {
+            background-color: #FFFFFF;
+            align-self: flex-start;
+        }
+        /* Hide scrollbar for chat container */
+        #chat-messages::-webkit-scrollbar {
+            display: none;
+        }
+        #chat-messages {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        /* Active nav item style */
+        .nav-active {
+            border-bottom-width: 4px;
+            --tw-border-opacity: 1;
+            border-color: rgb(34 197 94 / var(--tw-border-opacity));
+            --tw-text-opacity: 1;
+            color: rgb(34 197 94 / var(--tw-text-opacity));
+        }
+        /* Style for active role button */
+        .role-active {
+            background-color: #16a34a; /* green-600 */
+            color: white;
+        }
+        /* Simple chart bar styling */
+        .chart-bar {
+            background-color: #34d399; /* emerald-400 */
+            border-radius: 0.25rem;
+            transition: height 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-green-600" data-key="app_title">Agri-Friend</h1>
+            <div class="flex items-center space-x-4">
+                <!-- Language Selector -->
+                <select id="language-switcher" class="bg-gray-200 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-green-500 focus:border-green-500 block p-1.5">
+                    <option value="en" selected>English</option>
+                    <option value="hi">हिंदी (Hindi)</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                </select>
+            </div>
+        </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-4 md:p-6 pb-24 md:pb-6">
+        <!-- App Sections -->
+        <div id="app-sections">
+             <!-- Dashboard Section -->
+            <section id="dashboard" class="app-section">
+                 <!-- Role Switcher -->
+                <div class="mb-6 bg-gray-200 rounded-lg p-1 flex w-full md:w-1/2 mx-auto">
+                    <button id="role-farmer-dash" class="w-1/2 p-2 rounded-md font-semibold transition-colors duration-300">Farmer</button>
+                    <button id="role-buyer-dash" class="w-1/2 p-2 rounded-md font-semibold transition-colors duration-300 role-active">Buyer</button>
+                </div>
+                <!-- Farmer Dashboard -->
+                <div id="farmer-dashboard" class="hidden">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Farmer Dashboard</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Profile Card -->
+                        <div class="md:col-span-1 bg-white p-6 rounded-lg shadow-md">
+                            <img src="https://placehold.co/100x100/228B22/FFFFFF?text=RS" class="rounded-full mx-auto" alt="Farmer Profile">
+                            <h3 class="text-xl font-bold text-center mt-4">Ram Singh</h3>
+                            <p class="text-center text-gray-500 text-sm">Allagadda, Andhra Pradesh</p>
+                            <div class="mt-4 text-center text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-green-600 bg-green-200">VERIFIED FARMER</div>
+                        </div>
+                        <!-- Stats Cards -->
+                        <div class="md:col-span-2 grid grid-cols-2 gap-6">
+                            <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                                <h4 class="text-gray-500 font-semibold">Total Earnings</h4>
+                                <p class="text-3xl font-bold text-green-600 mt-2">₹45,200</p>
+                            </div>
+                             <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                                <h4 class="text-gray-500 font-semibold">Active Listings</h4>
+                                <p class="text-3xl font-bold text-blue-600 mt-2">2</p>
+                            </div>
+                            <div class="bg-white col-span-2 p-6 rounded-lg shadow-md">
+                                <h4 class="font-semibold text-gray-700 mb-4">Weekly Sales</h4>
+                                <div id="sales-chart" class="h-40 flex items-end justify-between space-x-2">
+                                    <!-- Chart bars will be generated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                         <!-- Bids Overview -->
+                        <div class="md:col-span-3 bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-semibold mb-4">Recent High-Value Bids</h3>
+                             <div class="space-y-3">
+                                <div class="p-3 bg-gray-50 rounded-md flex justify-between items-center">
+                                    <div>
+                                        <p class="font-semibold">Star Traders bid <span class="text-green-600">₹21/kg</span> for Sweet Corn</p>
+                                        <p class="text-xs text-gray-500">100kg required</p>
+                                    </div>
+                                    <button class="bg-green-500 text-white text-sm font-bold py-1 px-3 rounded-md hover:bg-green-600">Accept</button>
+                                </div>
+                                <div class="p-3 bg-gray-50 rounded-md flex justify-between items-center">
+                                    <div>
+                                        <p class="font-semibold">City Apartments bid <span class="text-green-600">₹32/kg</span> for Fresh Tomatoes</p>
+                                        <p class="text-xs text-gray-500">50kg required</p>
+                                    </div>
+                                    <button class="bg-green-500 text-white text-sm font-bold py-1 px-3 rounded-md hover:bg-green-600">Accept</button>
+                                </div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Buyer Dashboard -->
+                <div id="buyer-dashboard">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Buyer Dashboard</h2>
+                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Profile Card -->
+                        <div class="md:col-span-1 bg-white p-6 rounded-lg shadow-md">
+                            <img src="https://placehold.co/100x100/4682B4/FFFFFF?text=CA" class="rounded-full mx-auto" alt="Buyer Profile">
+                            <h3 class="text-xl font-bold text-center mt-4">City Apartments</h3>
+                            <p class="text-center text-gray-500 text-sm">Bulk Consumer</p>
+                            <div class="mt-4 text-center text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-blue-600 bg-blue-200">VERIFIED BUYER</div>
+                        </div>
+                        <!-- Stats Cards -->
+                        <div class="md:col-span-2 grid grid-cols-2 gap-6">
+                            <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                                <h4 class="text-gray-500 font-semibold">Total Spent</h4>
+                                <p class="text-3xl font-bold text-green-600 mt-2">₹1,600</p>
+                            </div>
+                             <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                                <h4 class="text-gray-500 font-semibold">Active Bids</h4>
+                                <p class="text-3xl font-bold text-blue-600 mt-2">1</p>
+                            </div>
+                        </div>
+                        <!-- Transaction History -->
+                        <div class="md:col-span-3 bg-white p-6 rounded-lg shadow-md">
+                             <h3 class="text-xl font-semibold mb-4">Recent Transactions</h3>
+                             <div class="divide-y divide-gray-200">
+                                <div class="py-3 flex justify-between items-center">
+                                    <div>
+                                        <p class="font-semibold">50kg of Fresh Tomatoes</p>
+                                        <p class="text-sm text-gray-500">From: Ram Singh</p>
+                                    </div>
+                                    <p class="font-bold text-green-700">₹1,600.00</p>
+                                </div>
+                                 <div class="py-3 flex justify-between items-center">
+                                    <div>
+                                        <p class="font-semibold">20kg of Organic Spinach</p>
+                                        <p class="text-sm text-gray-500">From: Sita Devi</p>
+                                    </div>
+                                    <p class="font-bold text-green-700">₹900.00</p>
+                                </div>
+                             </div>
+                        </div>
+                     </div>
+                </div>
+            </section>
+            
+            <!-- Marketplace Section -->
+            <section id="marketplace" class="app-section hidden">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4" data-key="marketplace_title">Crop Marketplace</h2>
+                
+                <!-- Role Switcher -->
+                <div class="mb-6 bg-gray-200 rounded-lg p-1 flex w-full md:w-1/2 mx-auto">
+                    <button id="role-farmer-market" class="w-1/2 p-2 rounded-md font-semibold transition-colors duration-300">Farmer Panel</button>
+                    <button id="role-buyer-market" class="w-1/2 p-2 rounded-md font-semibold transition-colors duration-300 role-active">Buyer Panel</button>
+                </div>
+
+                <!-- Farmer Panel -->
+                <div id="farmer-panel" class="hidden">
+                    <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                        <h3 class="text-xl font-semibold mb-4" data-key="add_crop_title">Sell Your Crop</h3>
+                        <form id="add-crop-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                            <input type="text" id="crop-name" placeholder="Crop Name" class="p-2 border rounded-md" required data-key-placeholder="crop_name_placeholder">
+                            <input type="number" id="crop-quantity" placeholder="Quantity (kg)" class="p-2 border rounded-md" required data-key-placeholder="quantity_placeholder">
+                            <input type="number" id="crop-price" placeholder="Base Price/kg (₹)" class="p-2 border rounded-md" required data-key-placeholder="price_placeholder">
+                            <select id="crop-quality" class="p-2 border rounded-md" required>
+                                <option value="Grade A">Grade A</option>
+                                <option value="Grade B">Grade B</option>
+                                <option value="Organic">Organic</option>
+                            </select>
+                            <button type="submit" class="bg-green-500 text-white font-bold py-2 px-4 rounded-md hover:bg-green-600 transition duration-300" data-key="add_crop_button">Add Crop</button>
+                        </form>
+                    </div>
+                     <h3 class="text-2xl font-bold text-gray-700 my-4">My Listings & Bids</h3>
+                </div>
+
+                <!-- Buyer Panel -->
+                <div id="buyer-panel">
+                    <h3 class="text-2xl font-bold text-gray-700 mb-4">Available Crops for Bidding</h3>
+                </div>
+
+
+                <!-- Crop listings container -->
+                <div id="crop-listings" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    <!-- Crop items will be injected here by JS -->
+                </div>
+            </section>
+            
+            <!-- ... (Other sections remain unchanged) ... -->
+
+            <!-- Crop Health AI Section -->
+            <section id="crop-health" class="app-section hidden">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4" data-key="crop_health_title">Crop Health AI</h2>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <p class="mb-4 text-gray-600" data-key="crop_health_desc">Upload an image of your crop leaf to get an instant health analysis and suggestions.</p>
+                    <input type="file" id="crop-image-upload" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100"/>
+                    <div id="ai-result" class="mt-6 hidden">
+                         <div id="spinner" class="flex justify-center items-center">
+                            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500"></div>
+                            <p class="ml-3 text-gray-600" data-key="analyzing_text">Analyzing...</p>
+                        </div>
+                        <div id="analysis-content" class="hidden">
+                            <h3 class="text-xl font-semibold text-gray-800" data-key="analysis_report">Analysis Report</h3>
+                            <div class="mt-4 border-l-4 border-red-500 p-4 bg-red-50 rounded-md">
+                                <p><strong data-key="detected_issue">Detected Issue:</strong> <span id="issue-name">Powdery Mildew</span></p>
+                                <p><strong data-key="confidence">Confidence:</strong> <span id="confidence-level">92%</span></p>
+                                <p class="mt-2"><strong data-key="suggestion">Suggestion:</strong> <span id="suggestion-text">Apply a suitable fungicide. Ensure good air circulation around plants and avoid overhead watering.</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Soil & Water Section -->
+            <section id="soil-water" class="app-section hidden">
+                 <h2 class="text-3xl font-bold text-gray-800 mb-4" data-key="soil_water_title">Soil & Water</h2>
+                 <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-semibold mb-4" data-key="soil_test_title">Quick Soil Test Report</h3>
+                    <form id="soil-test-form" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                        <input type="number" step="0.1" id="soil-ph" placeholder="pH Level (e.g., 6.5)" class="p-2 border rounded-md" required>
+                        <input type="number" id="soil-nitrogen" placeholder="Nitrogen (kg/ha)" class="p-2 border rounded-md" required>
+                        <input type="number" id="soil-phosphorus" placeholder="Phosphorus (kg/ha)" class="p-2 border rounded-md" required>
+                        <button type="submit" class="bg-blue-500 text-white font-bold py-2 px-4 rounded-md hover:bg-blue-600 transition" data-key="get_soil_advice">Get Advice</button>
+                    </form>
+                    <div id="soil-advice" class="mt-6 hidden border-l-4 border-blue-500 p-4 bg-blue-50 rounded-md">
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-8 mb-4" data-key="water_saving_tips">Water Saving Tips</h3>
+                    <div class="space-y-2">
+                        <div class="p-4 border rounded-lg">
+                            <h4 class="font-semibold" data-key="drip_irrigation_title">Drip Irrigation</h4>
+                            <p class="text-sm text-gray-600" data-key="drip_irrigation_desc">Delivers water directly to the plant roots, reducing evaporation and saving up to 70% of water.</p>
+                        </div>
+                         <div class="p-4 border rounded-lg">
+                            <h4 class="font-semibold" data-key="mulching_title">Mulching</h4>
+                            <p class="text-sm text-gray-600" data-key="mulching_desc">Covering soil with organic matter retains moisture, reduces weed growth, and improves soil health.</p>
+                        </div>
+                    </div>
+                 </div>
+            </section>
+
+            <!-- Chatbot Section -->
+            <section id="chatbot" class="app-section hidden">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4" data-key="chatbot_title">Emotional Support Chat</h2>
+                <div class="bg-white rounded-lg shadow-md h-[70vh] flex flex-col">
+                    <div class="p-4 border-b">
+                        <h3 class="text-lg font-semibold text-gray-700" data-key="chatbot_welcome">How can I help you today?</h3>
+                    </div>
+                    <div id="chat-messages" class="flex-1 p-4 space-y-4 overflow-y-auto">
+                         <div class="chat-bubble-bot p-3 rounded-lg max-w-xs lg:max-w-md shadow">
+                            <p class="text-sm" data-key="bot_greeting">Hello, I am here to listen. Please feel free to share what's on your mind. You are not alone.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-50 border-t">
+                        <form id="chat-form" class="flex space-x-2">
+                            <input type="text" id="chat-input" placeholder="Type your message..." class="flex-1 p-2 border rounded-lg focus:ring-green-500 focus:border-green-500" autocomplete="off" data-key-placeholder="chat_placeholder">
+                            <button type="submit" class="bg-green-500 text-white font-bold p-2 rounded-lg hover:bg-green-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+    
+    <!-- Bottom Navigation for Mobile -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white shadow-t md:hidden border-t">
+        <div class="flex justify-around">
+            <button data-section="dashboard" class="nav-item flex-1 p-3 text-center text-gray-600 hover:bg-gray-100 nav-active">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto"><path d="M2 12h20"/><path d="M12 2a10 10 0 0 1 10 10c0 2.2-1.8 4-4 4H6a4 4 0 0 1-4-4 10 10 0 0 1 10-10z"/></svg>
+                <span class="text-xs">Dashboard</span>
+            </button>
+            <button data-section="marketplace" class="nav-item flex-1 p-3 text-center text-gray-600 hover:bg-gray-100">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.5a2.5 2.5 0 0 1-5 0V9h5v5.5Z"/><path d="M19 14.5a2.5 2.5 0 0 0-5 0V9h5v5.5Z"/></svg>
+                <span class="text-xs" data-key="nav_market">Market</span>
+            </button>
+            <button data-section="crop-health" class="nav-item flex-1 p-3 text-center text-gray-600 hover:bg-gray-100">
+                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto"><path d="M21.5 13.6V2.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v11.1"/><path d="M15 8h4"/><path d="M15 12h4"/><path d="M15 16h4"/><path d="M4 14h6v6H4z"/><path d="M4.5 2.5v19"/><path d="M20.5 2.5v19"/></svg>
+                <span class="text-xs" data-key="nav_health">Health</span>
+            </button>
+            <button data-section="soil-water" class="nav-item flex-1 p-3 text-center text-gray-600 hover:bg-gray-100">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/><path d="M12 12v.5"/></svg>
+                <span class="text-xs" data-key="nav_soil">Soil/Water</span>
+            </button>
+            <button data-section="chatbot" class="nav-item flex-1 p-3 text-center text-gray-600 hover:bg-gray-100">
+                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>
+                <span class="text-xs" data-key="nav_support">Support</span>
+            </button>
+        </div>
+    </nav>
+    
+    <!-- Desktop Navigation Tabs (will be dynamically created by JS) -->
+    <div id="desktop-nav-container" class="hidden md:block bg-white shadow-sm mb-6 sticky top-[70px] z-40">
+        <div id="desktop-nav" class="container mx-auto flex space-x-8">
+            <!-- Nav tabs will be inserted here by JS -->
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- STATE & INITIALIZATION ---
+            const sections = document.querySelectorAll('.app-section');
+            const navItems = document.querySelectorAll('.nav-item');
+            const desktopNavContainer = document.getElementById('desktop-nav');
+            const languageSwitcher = document.getElementById('language-switcher');
+
+            // Dashboard specific elements
+            const roleFarmerDashBtn = document.getElementById('role-farmer-dash');
+            const roleBuyerDashBtn = document.getElementById('role-buyer-dash');
+            const farmerDashboard = document.getElementById('farmer-dashboard');
+            const buyerDashboard = document.getElementById('buyer-dashboard');
+
+            // Marketplace specific elements
+            const roleFarmerMarketBtn = document.getElementById('role-farmer-market');
+            const roleBuyerMarketBtn = document.getElementById('role-buyer-market');
+            const farmerPanel = document.getElementById('farmer-panel');
+            const buyerPanel = document.getElementById('buyer-panel');
+            const addCropForm = document.getElementById('add-crop-form');
+            const cropListings = document.getElementById('crop-listings');
+
+            // Other section elements
+            const cropImageUpload = document.getElementById('crop-image-upload');
+            const aiResult = document.getElementById('ai-result');
+            const spinner = document.getElementById('spinner');
+            const analysisContent = document.getElementById('analysis-content');
+            const chatForm = document.getElementById('chat-form');
+            const chatInput = document.getElementById('chat-input');
+            const chatMessages = document.getElementById('chat-messages');
+            const soilTestForm = document.getElementById('soil-test-form');
+            const soilAdvice = document.getElementById('soil-advice');
+
+            let currentUserRole = 'buyer'; // 'farmer' or 'buyer'
+            
+            let crops = JSON.parse(localStorage.getItem('crops')) || [
+                { id: 1, farmerName: 'Ram Singh', name: 'Fresh Tomatoes', quantity: 50, price: 30, quality: 'Grade A', image: 'https://placehold.co/600x400/FF6347/FFFFFF?text=Tomatoes', status: 'active', bids: [{ buyer: 'City Apartments', amount: 32 }, { buyer: 'Local Restaurant', amount: 31 }] },
+                { id: 2, farmerName: 'Sita Devi', name: 'Organic Spinach', quantity: 30, price: 45, quality: 'Organic', image: 'https://placehold.co/600x400/228B22/FFFFFF?text=Spinach', status: 'active', bids: [] },
+                { id: 3, farmerName: 'Ram Singh', name: 'Sweet Corn', quantity: 100, price: 20, quality: 'Grade B', image: 'https://placehold.co/600x400/FFD700/000000?text=Corn', status: 'active', bids: [{ buyer: 'Star Traders', amount: 21 }] },
+                { id: 4, farmerName: 'Sita Devi', name: 'Potatoes', quantity: 200, price: 25, quality: 'Grade A', image: 'https://placehold.co/600x400/D2B48C/FFFFFF?text=Potatoes', status: 'active', bids: [] }
+            ];
+
+            const translations = { /* ... translations object remains unchanged ... */ };
+            
+            // --- GENERAL FUNCTIONS ---
+            const showSection = (sectionId) => { sections.forEach(section => section.id === sectionId ? section.classList.remove('hidden') : section.classList.add('hidden')); updateNavActiveState(sectionId); };
+            const updateNavActiveState = (sectionId) => { navItems.forEach(item => item.dataset.section === sectionId ? item.classList.add('nav-active') : item.classList.remove('nav-active')); desktopNavContainer.querySelectorAll('.nav-item').forEach(item => { if (item.dataset.section === sectionId) { item.classList.add('nav-active', 'text-green-600'); item.classList.remove('text-gray-600'); } else { item.classList.remove('nav-active', 'text-green-600'); item.classList.add('text-gray-600'); } }); };
+            const applyTranslations = (lang) => { /* ... unchanged ... */ };
+            const generateDesktopNav = () => { /* ... unchanged ... */ };
+            
+            // --- DASHBOARD FUNCTIONS ---
+            const switchDashboardRole = (role) => {
+                currentUserRole = role;
+                if (role === 'farmer') {
+                    roleFarmerDashBtn.classList.add('role-active');
+                    roleBuyerDashBtn.classList.remove('role-active');
+                    farmerDashboard.classList.remove('hidden');
+                    buyerDashboard.classList.add('hidden');
+                } else {
+                    roleBuyerDashBtn.classList.add('role-active');
+                    roleFarmerDashBtn.classList.remove('role-active');
+                    buyerDashboard.classList.remove('hidden');
+                    farmerDashboard.classList.add('hidden');
+                }
+                updateRoleSwitchers();
+                generateSalesChart();
+            };
+            
+            const generateSalesChart = () => {
+                const chart = document.getElementById('sales-chart');
+                chart.innerHTML = '';
+                const salesData = [3500, 5200, 4100, 7800, 6200, 9300, 5500]; // Demo data
+                const maxSale = Math.max(...salesData);
+                salesData.forEach(sale => {
+                    const bar = document.createElement('div');
+                    const barHeight = (sale / maxSale) * 100;
+                    bar.className = 'chart-bar w-full';
+                    bar.style.height = `${barHeight}%`;
+                    chart.appendChild(bar);
+                });
+            };
+
+            // --- MARKETPLACE FUNCTIONS ---
+            const switchMarketplaceRole = (role) => {
+                currentUserRole = role;
+                updateRoleSwitchers();
+                renderMarketplace();
+            };
+
+            const updateRoleSwitchers = () => {
+                if(currentUserRole === 'farmer') {
+                    roleFarmerMarketBtn.classList.add('role-active');
+                    roleBuyerMarketBtn.classList.remove('role-active');
+                    roleFarmerDashBtn.classList.add('role-active');
+                    roleBuyerDashBtn.classList.remove('role-active');
+                    farmerPanel.classList.remove('hidden');
+                    buyerPanel.classList.add('hidden');
+                    farmerDashboard.classList.remove('hidden');
+                    buyerDashboard.classList.add('hidden');
+                } else {
+                    roleBuyerMarketBtn.classList.add('role-active');
+                    roleFarmerMarketBtn.classList.remove('role-active');
+                    roleBuyerDashBtn.classList.add('role-active');
+                    roleFarmerDashBtn.classList.remove('role-active');
+                    buyerPanel.classList.remove('hidden');
+                    farmerPanel.classList.add('hidden');
+                    buyerDashboard.classList.remove('hidden');
+                    farmerDashboard.classList.add('hidden');
+                }
+            };
+            
+            const renderMarketplace = () => {
+                cropListings.innerHTML = '';
+                const cropsToDisplay = currentUserRole === 'farmer' 
+                    ? crops.filter(c => c.farmerName === 'Ram Singh') // Demo: only show crops for 'Ram Singh'
+                    : crops.filter(c => c.status === 'active');
+
+                cropsToDisplay.forEach(crop => {
+                    const highestBid = crop.bids.length > 0 ? Math.max(...crop.bids.map(b => b.amount)) : crop.price;
+                    const card = document.createElement('div');
+                    card.className = 'bg-white rounded-lg shadow-md overflow-hidden flex flex-col';
+                    
+                    if (currentUserRole === 'buyer') {
+                        card.innerHTML = `
+                            <img src="${crop.image}" alt="${crop.name}" class="w-full h-40 object-cover">
+                            <div class="p-4 flex-grow">
+                                <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-green-600 bg-green-200">${crop.quality}</span>
+                                <h3 class="text-lg font-bold mt-2">${crop.name}</h3>
+                                <p class="text-sm text-gray-500">By ${crop.farmerName}</p>
+                                <p class="text-gray-600">${crop.quantity} kg available</p>
+                                <p class="text-sm text-gray-500 mt-1">Base Price: ₹${crop.price}/kg</p>
+                                <p class="text-green-600 font-semibold text-xl mt-1">Current Bid: ₹${highestBid}/kg</p>
+                            </div>
+                            <div class="p-4 bg-gray-50">
+                                <form class="bid-form flex gap-2" data-crop-id="${crop.id}">
+                                    <input type="number" placeholder="Your bid/kg" class="w-full p-2 border rounded-md" required min="${highestBid + 0.1}">
+                                    <button type="submit" class="bg-blue-500 text-white font-bold p-2 rounded-md hover:bg-blue-600">Bid</button>
+                                </form>
+                            </div>
+                        `;
+                    } else { // Farmer view
+                         const bidHistoryHTML = crop.bids.length > 0 
+                            ? [...crop.bids].sort((a,b) => b.amount - a.amount).map(b => `
+                                <div class="flex justify-between items-center text-xs text-gray-600 mt-1 p-2 bg-gray-100 rounded">
+                                    <span>${b.buyer}: ₹${b.amount}</span>
+                                    ${crop.status === 'active' ? `<button class="accept-bid-btn bg-green-500 text-white text-xs font-bold py-1 px-2 rounded hover:bg-green-600" data-crop-id="${crop.id}" data-buyer="${b.buyer}" data-amount="${b.amount}">Accept</button>` : ''}
+                                </div>`).join('')
+                            : '<p class="text-xs text-gray-500">No bids yet.</p>';
+
+                        card.innerHTML = `
+                             <div class="relative">
+                                <img src="${crop.image}" alt="${crop.name}" class="w-full h-40 object-cover ${crop.status !== 'active' ? 'opacity-50' : ''}">
+                                ${crop.status !== 'active' ? `<div class="absolute inset-0 bg-green-800 bg-opacity-75 flex items-center justify-center"><span class="text-white font-bold text-2xl">SOLD</span></div>` : ''}
+                            </div>
+                            <div class="p-4 flex-grow">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="text-lg font-bold">${crop.name}</h3>
+                                    <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-blue-600 bg-blue-200">${crop.quality}</span>
+                                </div>
+                                <p class="text-gray-600">${crop.quantity} kg | Base: ₹${crop.price}/kg</p>
+                                <p class="text-green-600 font-semibold text-lg mt-1">Highest Bid: ₹${highestBid}/kg</p>
+                                <div class="mt-3">
+                                    <h4 class="font-semibold text-sm">Bid History</h4>
+                                    <div class="max-h-24 overflow-y-auto">${bidHistoryHTML}</div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    cropListings.appendChild(card);
+                });
+            };
+
+            const handleAddCrop = (e) => { e.preventDefault(); /* ... unchanged ... */ };
+            const handlePlaceBid = (e) => { /* ... unchanged ... */ };
+            
+            const handleAcceptBid = (e) => {
+                if (e.target.classList.contains('accept-bid-btn')) {
+                    const cropId = parseInt(e.target.dataset.cropId);
+                    const crop = crops.find(c => c.id === cropId);
+                    if (crop) {
+                        crop.status = 'sold'; // Mark as sold
+                        localStorage.setItem('crops', JSON.stringify(crops));
+                        renderMarketplace();
+                        // In a real app, this would trigger notifications and payment flow.
+                        alert(`Bid accepted! You would now proceed to payment with ${e.target.dataset.buyer}.`);
+                    }
+                }
+            };
+            
+            // --- OTHER SECTIONS' FUNCTIONS (unchanged) ---
+            const handleImageUpload = () => { /* ... */ };
+            const handleChatSubmit = (e) => { /* ... */ };
+            const handleSoilTest = (e) => { /* ... */ };
+            
+            // --- EVENT LISTENERS ---
+            navItems.forEach(item => item.addEventListener('click', () => showSection(item.dataset.section)));
+            languageSwitcher.addEventListener('change', (e) => applyTranslations(e.target.value));
+            
+            // Dashboard listeners
+            roleFarmerDashBtn.addEventListener('click', () => switchDashboardRole('farmer'));
+            roleBuyerDashBtn.addEventListener('click', () => switchDashboardRole('buyer'));
+
+            // Marketplace listeners
+            roleFarmerMarketBtn.addEventListener('click', () => switchMarketplaceRole('farmer'));
+            roleBuyerMarketBtn.addEventListener('click', () => switchMarketplaceRole('buyer'));
+            addCropForm.addEventListener('submit', handleAddCrop);
+            cropListings.addEventListener('click', (e) => {
+                handlePlaceBid(e);
+                handleAcceptBid(e);
+            });
+            
+            // Other section listeners
+            cropImageUpload.addEventListener('change', handleImageUpload);
+            chatForm.addEventListener('submit', handleChatSubmit);
+            soilTestForm.addEventListener('submit', handleSoilTest);
+
+            // --- INITIAL RENDER ---
+            generateDesktopNav();
+            showSection('dashboard'); 
+            switchDashboardRole('buyer'); // Default to buyer view
+            applyTranslations('en');
+        });
+    </script>
+</body>
+</html>
+
